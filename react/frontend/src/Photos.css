@@ -1,0 +1,53 @@
+
+.overlay {
+    display: flex;
+    position: fixed; /* This positions the entire overlay over the screen */
+    flex-direction: row;
+    align-items: center;    /* Vertically centres chevrons and overlay-container */
+    justify-content: center; /* Horizontally centres chevrons and overlay-container */
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    cursor: pointer;
+}
+
+.overlay-container {
+    /* --- CRITICAL CHANGE: REMOVE position: fixed; --- */
+    /* When an element is fixed, it's taken out of the normal flow,
+       which is why your chevrons disappeared from the flex layout. */
+
+    display: flex;
+    flex-direction: column; /* Stacks image and form vertically */
+    align-items: center;    /* Horizontally centres image and form within overlay-container */
+
+    /* Optional: Add some styling to make the container visible and separate it from chevrons */
+    /* background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 0 20px;  */
+    /* You might also want to set a max-width/max-height here if the image is very large */
+    /* max-width: 80vw; */
+    /* max-height: 80vh; */
+}
+
+
+.main-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 50vw;
+    max-height: 50vh;
+}
+
+.chevron {
+    max-width: 10vw;
+    max-height: 10vw;
+}
+
+.createKeywordForm {
+    margin-top: 1em;
+    margin-left: auto;
+    margin-right: auto;
+    background-color: white;
+    padding: 10px;
+    border-radius: 5px;
+}
