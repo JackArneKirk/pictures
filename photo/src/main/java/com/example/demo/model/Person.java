@@ -22,7 +22,7 @@ public class Person {
     private Set<Face> faceEmbeddings;
     private String name;
     @Column(name = "user_id")
-    private long userID;
+    private long userId;
     @Column(name = "aggregate_embedding")
     private float[] aggregateEmbedding;
 }

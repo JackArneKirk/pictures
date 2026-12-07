@@ -57,8 +57,10 @@ public class MetadataServiceImpl implements MetadataService {
 
     private void processGPSMetadata(GpsDirectory gpsData, Photo photo) {
         GeoLocation location = gpsData.getGeoLocation();
-        log.info("Setting location data: " + location.getLongitude() + ", " + location.getLatitude());
-        photo.setLongitude(location.getLongitude());
-        photo.setLatitude(location.getLatitude());
+        if (location != null) {
+            log.info("Setting location data: " + location.getLongitude() + ", " + location.getLatitude());
+            photo.setLongitude(location.getLongitude());
+            photo.setLatitude(location.getLatitude());
+        }
     }
 }

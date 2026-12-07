@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Button, Container, Form, FormGroup, Input, Label } from 'reactstrap'
-
+import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Form, FormGroup, Input, Label } from 'reactstrap'
+import { setAuthToken } from './util/auth';
 
 const LoginForm = () => {
     const initialFormState = {
@@ -11,13 +11,14 @@ const LoginForm = () => {
 
     const [user, setUser] = useState(initialFormState);
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleChange = (event) => {
         const { name, value } = event.target
 
         setUser({ ...user, [name]: value })
     }
-
+ 
     const handleSubmit = async (event) => {
         event.preventDefault();
         console.log("in event. Form: ", JSON.stringify(user));
@@ -32,33 +33,39 @@ const LoginForm = () => {
             });
             if (response.ok) {
                 console.log("success!");
-                sessionStorage.setItem("photo-app-token", await response.text());
-                navigate("/photos");
-            } else {
-                console.log("error");
+                const token = await response.text();
+                setAuthToken(token);
+                setUser(initialFormState);
+                const { state } = location;
+                navigate(state?.from || '/photos');
+                return;
             }
+
+            console.log("error");
+            setUser(initialFormState);
         } catch (error) {
             console.log("big error: ", error);
+            setUser(initialFormState);
         }
-        setUser(initialFormState);
     };
 
-    return (<div>
-        <Container>Enter deets</Container>
-        <Form onSubmit={handleSubmit}>
-            <FormGroup>
-                <Label for="name">Username</Label>
-                <Input type="text" name="username" id="username" onChange={handleChange}/>
-            </FormGroup>
-            <FormGroup>
-                <Label for="password">Password</Label>
-                <Input type="password" name="password" id="password" onChange={handleChange}/>
-            </FormGroup>
-            <FormGroup>
-                <Button color="primary" type="submit">Log in</Button>{' '}
-            </FormGroup>
-        </Form>
-    </div>);
+    return (
+        <div className="login-form">
+            <Form onSubmit={handleSubmit}>
+                <FormGroup>
+                    <Label for="username">Username</Label>
+                    <Input type="text" name="username" id="username" value={user.username} onChange={handleChange} />
+                </FormGroup>
+                <FormGroup>
+                    <Label for="password">Password</Label>
+                    <Input type="password" name="password" id="password" value={user.password} onChange={handleChange} />
+                </FormGroup>
+                <FormGroup className="mb-0">
+                    <button type="submit" className="photo-button">Log in</button>
+                </FormGroup>
+            </Form>
+        </div>
+    );
 
 };
 

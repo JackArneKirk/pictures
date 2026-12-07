@@ -60,7 +60,10 @@ code {
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  --theme-color: #a8b6b8;
+  --theme-color-dark: #5c7376;
+  --background: var(--theme-color);
+  --theme-color-soft: color-mix(in srgb, var(--theme-color) 30%, white);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.141 0.005 285.823);
@@ -94,7 +97,7 @@ code {
 }
 
 .dark {
-  --background: oklch(0.141 0.005 285.823);
+  --background: var(--theme-color);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
   --card-foreground: oklch(0.985 0 0);

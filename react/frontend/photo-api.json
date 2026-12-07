@@ -1,0 +1,523 @@
+	
+openapi	"3.1.0"
+info	
+title	"OpenAPI definition"
+version	"v0"
+servers	
+0	
+url	"http://localhost:8080"
+description	"Generated server url"
+paths	
+/photo/share	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getSharedWith"
+parameters	
+0	
+name	"photoID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+put	
+tags	
+0	"asset-controller-impl"
+operationId	"sharePhoto"
+requestBody	
+content	
+application/json	
+schema	
+$ref	"#/components/schemas/SharePhotoDTO"
+required	true
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+delete	
+tags	
+0	"asset-controller-impl"
+operationId	"revokeShare"
+requestBody	
+content	
+application/json	
+schema	
+$ref	"#/components/schemas/SharePhotoDTO"
+required	true
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/collection/share	
+put	
+tags	
+0	"collection-controller"
+operationId	"updateCollectionOwnership"
+parameters	
+0	
+name	"collectionID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+1	
+name	"userName"
+in	"query"
+required	true
+schema	
+type	"string"
+2	
+name	"level"
+in	"query"
+required	true
+schema	
+type	"string"
+3	
+name	"action"
+in	"query"
+required	false
+schema	
+type	"string"
+default	"add"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/tags	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getTags"
+parameters	
+0	
+name	"photoID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "array", items: {…} }
+post	
+tags	
+0	"asset-controller-impl"
+operationId	"createTags"
+requestBody	
+content	
+application/json	
+schema	
+type	"array"
+items	{ "$ref": "#/components/schemas/TagDTO" }
+required	true
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/photos	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"searchPhotos"
+parameters	
+0	
+name	"operation"
+in	"query"
+required	false
+schema	
+type	"string"
+1	
+name	"dateString"
+in	"query"
+required	false
+schema	
+type	"string"
+2	
+name	"limit"
+in	"query"
+required	false
+schema	
+type	"integer"
+format	"int32"
+3	
+name	"offset"
+in	"query"
+required	false
+schema	
+type	"integer"
+format	"int32"
+4	
+name	"keywords"
+in	"query"
+required	false
+schema	
+type	"array"
+items	
+type	"string"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+post	
+tags	
+0	"asset-controller-impl"
+operationId	"uploadAssets"
+parameters	
+0	
+name	"file"
+in	"query"
+required	true
+schema	
+type	"array"
+items	
+type	"string"
+format	"binary"
+1	
+name	"metadata"
+in	"query"
+required	true
+schema	
+type	"string"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/person/name	
+post	
+tags	
+0	"asset-controller-impl"
+operationId	"setName"
+parameters	
+0	
+name	"personID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+1	
+name	"name"
+in	"query"
+required	true
+schema	
+type	"string"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/keywords	
+post	
+tags	
+0	"asset-controller-impl"
+operationId	"createKeywords"
+requestBody	
+content	
+application/json	
+schema	
+$ref	"#/components/schemas/KeywordRequestDTO"
+required	true
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/collection/create	
+post	
+tags	
+0	"collection-controller"
+operationId	"createCollection"
+parameters	
+0	
+name	"title"
+in	"query"
+required	false
+schema	
+type	"string"
+1	
+name	"photoIDs"
+in	"query"
+required	false
+schema	
+type	"array"
+items	
+type	"integer"
+format	"int64"
+uniqueItems	true
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/similarity	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getFaceSimilarity"
+parameters	
+0	
+name	"id1"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+1	
+name	"id2"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/photos/file/**	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getPhoto"
+parameters	
+0	
+name	"thumb"
+in	"query"
+required	false
+schema	
+type	"boolean"
+responses	
+200	
+description	"OK"
+content	
+image/jpeg	
+schema	{ type: "object" }
+/photo/keywords	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getKeywords"
+parameters	
+0	
+name	"photoID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/person/unnamed	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getUnnamed"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "array", items: {…} }
+/person/named	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getNamed"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "array", items: {…} }
+/person/central-image	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getMostCentralImage"
+parameters	
+0	
+name	"personID"
+in	"query"
+required	true
+schema	
+type	"integer"
+format	"int64"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+/geos	
+get	
+tags	
+0	"asset-controller-impl"
+operationId	"getPhotoGeos"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ "$ref": "#/components/schemas/GeoResponseDTO" }
+/collection	
+get	
+tags	
+0	"collection-controller"
+operationId	"getCollections"
+responses	
+200	
+description	"OK"
+content	
+*/*	
+schema	{ type: "object" }
+components	
+schemas	
+SharePhotoDTO	
+type	"object"
+properties	
+people	
+type	"array"
+items	
+type	"string"
+photos	
+type	"array"
+items	
+type	"integer"
+format	"int64"
+TagDTO	
+type	"object"
+properties	
+keywordID	
+type	"integer"
+format	"int64"
+photoID	
+type	"integer"
+format	"int64"
+tagNames	
+type	"array"
+items	
+type	"string"
+xnorm	
+type	"number"
+format	"float"
+ynorm	
+type	"number"
+format	"float"
+KeywordRequestDTO	
+type	"object"
+properties	
+keywords	
+type	"array"
+items	
+type	"string"
+delete	
+type	"boolean"
+TagnameAndIdDTO	
+type	"object"
+properties	
+tagID	
+type	"integer"
+format	"int64"
+name	
+type	"string"
+x	
+type	"number"
+format	"float"
+y	
+type	"number"
+format	"float"
+PersonPhotoDTO	
+type	"object"
+properties	
+personID	
+type	"integer"
+format	"int64"
+name	
+type	"string"
+folderPath	
+type	"string"
+filePath	
+type	"string"
+CrsDTO	
+type	"object"
+properties	
+type	
+type	"string"
+properties	
+type	"string"
+GeoDataDTO	
+type	"object"
+properties	
+type	
+type	"string"
+properties	
+$ref	"#/components/schemas/PropertyDTO"
+geometry	
+$ref	"#/components/schemas/GeometryDTO"
+rootFolderPath	
+type	"string"
+GeoResponseDTO	
+type	"object"
+properties	
+type	
+type	"string"
+features	
+type	"array"
+items	
+$ref	"#/components/schemas/GeoDataDTO"
+crs	
+$ref	"#/components/schemas/CrsDTO"
+GeometryDTO	
+type	"object"
+properties	
+type	
+type	"string"
+coordinates	
+type	"array"
+items	
+type	"number"
+format	"double"
+PropertyDTO	
+type	"object"
+properties	
+id	
+type	"string"
+path	
+type	"string"
+thumbnailPath	
+type	"string"
+felt	
+type	"string"
+servers
+0

@@ -27,10 +27,11 @@ function KeywordCreate({ photoID, token }) {
 
     return (
         <div onClick={(e) => e.stopPropagation()} className='createKeywordForm'>
-            <Form onSubmit={(e) => handleCreate(e)}>
-                <FormGroup>
+            <Form onSubmit={(e) => handleCreate(e)} className="keyword-form">
+                <FormGroup className="mb-0">
                     <Input type="text" name="create-keyword" id="create-keyword" placeholder="add keywords" />
                 </FormGroup>
+                <button type="submit" className="photo-button">Add</button>
             </Form>
         </div>
     );

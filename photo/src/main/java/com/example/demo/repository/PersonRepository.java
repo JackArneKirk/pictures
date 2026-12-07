@@ -18,5 +18,10 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
 
     @Query("SELECT p FROM Person p WHERE p.name IS NULL")
     public List<Person> findPeopleWithNoName(); 
+
+    @Query("SELECT p FROM Person p WHERE p.name IS NOT NULL")
+    public List<Person> findPeopleWithName(); 
+
+    public void deleteById(long id);
     
 }

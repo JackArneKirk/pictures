@@ -17,10 +17,20 @@ export default defineConfig({
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api\/auth/, ""),
                 secure: false},
+            "/api/collection": {
+                target: "http://localhost:8080",
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api\/collection/, "/collection"),
+                secure: false},
             "/api/photo": {
                 target: "http://localhost:8080",
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api\/photo/, ""),
+                secure: false},
+            "/user": {
+                target: "http://localhost:8080",
+                changeOrigin: true,
+                rewrite: (path) => path,
                 secure: false}
         }
     }
