@@ -23,10 +23,11 @@ function Search({ onResults, resetPhotos, token }) {
 
     return (
         <div className='searchBar'>
-            <Form onSubmit={(e) => handleSearch(e)}>
-                <FormGroup>
+            <Form onSubmit={(e) => handleSearch(e)} className="d-flex align-items-center gap-2">
+                <FormGroup className="flex-grow-1 mb-0">
                     <Input type="text" name="search" id="search" placeholder="type keywords here" />
                 </FormGroup>
+                <button type="submit" className="photo-button">Search</button>
             </Form>
         </div>
     );

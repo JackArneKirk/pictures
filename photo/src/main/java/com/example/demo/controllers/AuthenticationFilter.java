@@ -48,8 +48,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
-        log.info("addr: " + request.getRequestURI());
-        if (request.getRequestURI().startsWith("/h2-console")) {
+        String uri = request.getRequestURI();
+        if (uri.startsWith("/h2-console")|| uri.startsWith("/v3/api-docs")) {
             // TODO - only accept admins in future
             filterChain.doFilter(request, response);
         } else {
@@ -101,9 +101,9 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                 .build()
                 .parseSignedClaims(rawJwt)
                 .getPayload();
-        log.info("claims: ", String.join(", ", claims.keySet()));
         if (claims.containsKey("userID") && claims.containsKey("role")) {
-            log.info("{} -- {} claims valid!!", LOG_PREFIX, CLASS_NAME);
+            UsernamePasswordAuthenticationToken user = new UsernamePasswordAuthenticationToken(claims.get("userID", String.class), null, List.of());
+            SecurityContextHolder.getContext().setAuthentication(user);
             return new User(claims.get("userID", String.class), claims.get("role", String.class));
         }
         throw new NotAuthenticatedException("Could not authenticate user.");

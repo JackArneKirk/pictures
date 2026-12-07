@@ -11,6 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PersonPhotoDTO {
     private Long personID;
+    private String name;
     private String folderPath;
     private String filePath;
 }

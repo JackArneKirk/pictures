@@ -82,9 +82,47 @@ function useMap() {
 }
 
 const defaultStyles = {
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  dark: "/map/dark-matter-style.json",
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
 };
+
+function getThemeColors() {
+  const rootStyles = typeof window !== "undefined"
+    ? getComputedStyle(document.documentElement)
+    : null;
+
+  return {
+    mainColor: rootStyles?.getPropertyValue("--theme-color")?.trim() || "#a8b6b8",
+    darkColor: rootStyles?.getPropertyValue("--theme-color-dark")?.trim() || "#5c7376",
+  };
+}
+
+function darkenHexColor(hex, amount = 0.4) {
+  const safeHex = hex.replace('#', '');
+  const normalized = safeHex.length === 3
+    ? safeHex.split('').map((char) => char + char).join('')
+    : safeHex;
+
+  const value = Number.parseInt(normalized, 16);
+  const r = Math.max(0, Math.min(255, ((value >> 16) * (1 - amount))));
+  const g = Math.max(0, Math.min(255, ((((value >> 8) & 0xff) * (1 - amount)))));
+  const b = Math.max(0, Math.min(255, ((value & 0xff) * (1 - amount))));
+
+  return `#${[r, g, b]
+    .map((channel) => Math.round(channel).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+async function getThemeAdjustedDarkStyle() {
+  const { mainColor, darkColor } = getThemeColors();
+  const response = await fetch(defaultStyles.dark);
+  const originalText = await response.text();
+  const themedText = originalText
+    .replace(/#0e0e0e/gi, darkColor)
+    .replace(/#2c353c/gi, mainColor);
+
+  return JSON.parse(themedText);
+}
 
 const DefaultLoader = () => (
   <div className="absolute inset-0 flex items-center justify-center">
@@ -127,64 +165,64 @@ const Map = forwardRef(function Map(
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const initialStyle =
-      resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
-    currentStyleRef.current = initialStyle;
+    let cancelled = false;
 
-    const map = new MapLibreGL.Map({
-      container: containerRef.current,
-      style: initialStyle,
-      renderWorldCopies: false,
-      attributionControl: {
-        compact: true,
-      },
-      ...props,
-    });
+    const initialiseMap = async () => {
+      const initialStyle = resolvedTheme === "dark"
+        ? await getThemeAdjustedDarkStyle()
+        : mapStyles.light;
 
-    const styleDataHandler = () => {
-      clearStyleTimeout();
-      // Delay to ensure style is fully processed before allowing layer operations
-      // This is a workaround to avoid race conditions with the style loading
-      // else we have to force update every layer on setStyle change
-      styleTimeoutRef.current = setTimeout(() => {
-        setIsStyleLoaded(true);
-        if (projection) {
-          map.setProjection(projection);
-        }
-      }, 100);
+      if (cancelled || !containerRef.current) return;
+
+      currentStyleRef.current = initialStyle;
+
+      const map = new MapLibreGL.Map({
+        container: containerRef.current,
+        style: initialStyle,
+        renderWorldCopies: false,
+        attributionControl: {
+          compact: true,
+        },
+        ...props,
+      });
+
+      const styleDataHandler = () => {
+        clearStyleTimeout();
+        styleTimeoutRef.current = setTimeout(() => {
+          setIsStyleLoaded(true);
+          if (projection) {
+            map.setProjection(projection);
+          }
+        }, 100);
+      };
+
+      const loadHandler = () => setIsLoaded(true);
+
+      map.on("load", loadHandler);
+      map.on("styledata", styleDataHandler);
+      setMapInstance(map);
+
+      return () => {
+        clearStyleTimeout();
+        map.off("load", loadHandler);
+        map.off("styledata", styleDataHandler);
+        map.remove();
+        setIsLoaded(false);
+        setIsStyleLoaded(false);
+        setMapInstance(null);
+      };
     };
-    const loadHandler = () => setIsLoaded(true);
 
-    map.on("load", loadHandler);
-    map.on("styledata", styleDataHandler);
-    setMapInstance(map);
+    const cleanupPromise = initialiseMap();
 
     return () => {
-      clearStyleTimeout();
-      map.off("load", loadHandler);
-      map.off("styledata", styleDataHandler);
-      map.remove();
-      setIsLoaded(false);
-      setIsStyleLoaded(false);
-      setMapInstance(null);
+      cancelled = true;
+      if (cleanupPromise && typeof cleanupPromise.then === "function") {
+        cleanupPromise.then((cleanup) => cleanup?.());
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (!mapInstance || !resolvedTheme) return;
-
-    const newStyle =
-      resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
-
-    if (currentStyleRef.current === newStyle) return;
-
-    clearStyleTimeout();
-    currentStyleRef.current = newStyle;
-    setIsStyleLoaded(false);
-
-    mapInstance.setStyle(newStyle, { diff: true });
-  }, [mapInstance, resolvedTheme, mapStyles, clearStyleTimeout]);
 
   const contextValue = useMemo(() => ({
     map: mapInstance,
@@ -898,6 +936,9 @@ function MapClusterLayer(
   const clusterLayerId = `clusters-${id}`;
   const clusterCountLayerId = `cluster-count-${id}`;
   const unclusteredLayerId = `unclustered-point-${id}`;
+  const themeColors = getThemeColors();
+  const clusterFillColor = darkenHexColor(themeColors.mainColor, 0.42);
+  const clusterTextColor = themeColors.mainColor;
 
   const stylePropsRef = useRef({
     clusterColors,
@@ -928,11 +969,11 @@ function MapClusterLayer(
         "circle-color": [
           "step",
           ["get", "point_count"],
-          clusterColors[0],
+          clusterFillColor,
           clusterThresholds[0],
-          clusterColors[1],
+          clusterFillColor,
           clusterThresholds[1],
-          clusterColors[2],
+          clusterFillColor,
         ],
         "circle-radius": [
           "step",
@@ -957,7 +998,7 @@ function MapClusterLayer(
         "text-size": 12,
       },
       paint: {
-        "text-color": "#fff",
+        "text-color": clusterTextColor,
       },
     });
 
@@ -1012,11 +1053,11 @@ function MapClusterLayer(
       map.setPaintProperty(clusterLayerId, "circle-color", [
         "step",
         ["get", "point_count"],
-        clusterColors[0],
+        clusterFillColor,
         clusterThresholds[0],
-        clusterColors[1],
+        clusterFillColor,
         clusterThresholds[1],
-        clusterColors[2],
+        clusterFillColor,
       ]);
       map.setPaintProperty(clusterLayerId, "circle-radius", [
         "step",
@@ -1027,6 +1068,10 @@ function MapClusterLayer(
         clusterThresholds[1],
         40,
       ]);
+    }
+
+    if (map.getLayer(clusterCountLayerId)) {
+      map.setPaintProperty(clusterCountLayerId, "text-color", clusterTextColor);
     }
 
     // Update unclustered point layer color

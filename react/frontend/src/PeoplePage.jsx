@@ -13,7 +13,7 @@ function PeoplePage() {
     return (
         <div className="people-page-container">
             <UnnamedPeople token={token}/>
-            <NamedPeople />
+            <NamedPeople token={token}/>
         </div>
     );
 }
